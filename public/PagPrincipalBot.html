@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PsicoBot ISTER - Asistente Psicológico</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background: linear-gradient(135deg, #fefcf5 0%, #fff5f5 100%);
+      font-family: 'Poppins', sans-serif;
+      position: relative;
+      min-height: 100vh;
+    }
+    
+    .quote-bubble {
+      position: absolute;
+      padding: 1rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      max-width: 300px;
+      font-size: 0.9rem;
+      color: #4b5563;
+      animation: float 6s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    @media (max-width: 768px) {
+      .quote-bubble {
+        display: none;
+      }
+    }
+
+    .quote-1 {
+      top: 10%;
+      left: 5%;
+      animation-delay: 0s;
+    }
+
+    .quote-2 {
+      top: 40%;
+      right: 5%;
+      animation-delay: 2s;
+    }
+
+    .quote-3 {
+      bottom: 10%;
+      left: 5%;
+      animation-delay: 4s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .chat-container {
+      background: #fff1f2;
+      border: 2px solid #fecaca;
+      box-shadow: 0 4px 24px rgba(220,38,38,0.08);
+    }
+    .bot-bubble {
+      background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+      border: 1px solid #fecdd3;
+      color: #881337;
+      backdrop-filter: blur(4px);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .bot-bubble:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(220,38,38,0.08);
+    }
+    .user-bubble {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      color: #fff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(225,29,72,0.2);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .user-bubble:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(225,29,72,0.3);
+    }
+    .typing-indicator {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .typing-indicator span {
+      height: 8px;
+      width: 8px;
+      background-color: #dc2626;
+      border-radius: 50%;
+      display: inline-block;
+      margin: 0 2px;
+      animation: typing 1.4s infinite;
+    }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    .career-item {
+      border: 1px solid #fecaca;
+      background: #fff1f2;
+      margin-bottom: 0.75rem;
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    .career-header {
+      background: #dc2626;
+      color: #fff;
+      padding: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .career-header:hover {
+      background: #b91c1c;
+    }
+    .career-desc {
+      padding: 1rem;
+      display: none;
+    }
+    .career-desc.open {
+      display: block;
+    }
+    .btn-retry {
+      background: #f87171;
+      color: white;
+    }
+    .btn-retry:hover:not(:disabled) {
+      background: #ef4444;
+    }
+    @keyframes typing {
+      0%,60%,100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+
+    @keyframes cursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @keyframes sparkle {
+      0% { transform: scale(0) rotate(0deg); opacity: 0; }
+      50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+      100% { transform: scale(0) rotate(360deg); opacity: 0; }
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #fda4af;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background-color: currentColor;
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: cursor 0.8s infinite;
+    }
+
+    .typewriter {
+      opacity: 0;
+    }
+
+    .typewriter.active {
+      opacity: 1;
+    }
+
+    .typewriter .typed {
+      display: inline;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 overflow-hidden">
+  <!-- Frases motivacionales flotantes -->
+  <div class="quote-bubble quote-1">"Cada día es una nueva oportunidad para crecer y mejorar 🌱"</div>
+  <div class="quote-bubble quote-2">"Tu bienestar es importante, estamos aquí para apoyarte 💫"</div>
+  <div class="quote-bubble quote-3">"Juntos podemos encontrar el camino hacia adelante 🌟"</div>
+
+  <div class="chat-container w-full max-w-2xl rounded-2xl shadow-xl p-6 flex flex-col h-[90vh] relative z-10 bg-white bg-opacity-95">
+    <div class="text-center mb-6">
+      <div class="relative inline-block">
+        <img src="1234.png" class="w-24 h-24 md:w-28 md:h-28 rounded-full shadow-lg border-4 border-white" alt="PsicoBot ISTER" />
+        <div class="absolute bottom-0 right-0 w-4 h-4 bg-rose-400 border-2 border-white rounded-full"></div>
+      </div>
+      <h1 class="text-2xl md:text-3xl font-bold text-rose-700 mt-4 mb-2">PsicoBot ISTER</h1>
+      <p class="text-sm text-rose-500 mb-2">Tu asistente psicológico personal</p>
+      <p class="text-xs text-gray-500 max-w-md mx-auto">Estamos aquí para escucharte y apoyarte en tu camino hacia el bienestar emocional</p>
+    </div>
+    <div id="chat" class="flex-1 overflow-y-auto mb-4 space-y-4 p-4 bg-gray-50/30 rounded-lg"></div>
+    <form id="chat-form" class="flex gap-2 mt-auto">
+      <input 
+        id="user-input" 
+        type="text" 
+        autocomplete="off" 
+        placeholder="Escribe tu mensaje..." 
+        class="flex-1 rounded-lg border border-rose-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-rose-100 transition-all placeholder:text-gray-400" 
+      />
+      <button type="submit" class="rounded-lg px-6 py-3 font-semibold shadow-sm transition-all bg-rose-500 text-white hover:bg-rose-600 hover:shadow flex items-center gap-2">
+        <span>Enviar</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+        </svg>
+      </button>
+    </form>
+    <button id="reset-btn" class="mt-4 text-sm text-red-500 hover:text-red-600 transition-colors flex items-center justify-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+      </svg>
+      <span>Reiniciar conversación</span>
+    </button>
+  </div>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const form = document.getElementById('chat-form');
+    const input = document.getElementById('user-input');
+    const resetBtn = document.getElementById('reset-btn');
+    const BACKEND_URL = '/api/chat';
+
+    let history = [];
+    let step = parseInt(localStorage.getItem('step') || '1', 10);
+
+    const delay = ms => new Promise(r => setTimeout(r, ms));
+    const scrollToBottom = () => requestAnimationFrame(() => chat.scrollTop = chat.scrollHeight);
+
+    async function agregarMensaje(texto, tipo='bot') {
+      const wrapper = document.createElement('div');
+      wrapper.className = tipo === 'bot' ? 'flex items-start gap-3' : 'flex justify-end items-end';
+      wrapper.style.opacity = '0';
+      wrapper.style.transform = 'translateY(10px)';
+      
+      if (tipo === 'bot') {
+        const avatarContainer = document.createElement('div');
+        avatarContainer.className = 'flex-shrink-0 mb-1';
+        const avatar = document.createElement('img');
+        avatar.src = 'orientabot.jpg';
+        avatar.className = 'h-8 w-8 rounded-full shadow-sm border-2 border-rose-100';
+        avatar.style.transition = 'transform 0.2s ease';
+        avatar.onmouseover = () => avatar.style.transform = 'scale(1.1)';
+        avatar.onmouseout = () => avatar.style.transform = 'scale(1)';
+        avatarContainer.appendChild(avatar);
+        wrapper.appendChild(avatarContainer);
+      }
+      
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble ${tipo === 'bot' ? 'bot-bubble' : 'user-bubble'} p-3.5 rounded-2xl max-w-[75%] shadow-sm relative`;
+      
+      if (tipo === 'bot') {
+        bubble.style.borderTopLeftRadius = '0.5rem';
+      } else {
+        bubble.style.borderTopRightRadius = '0.5rem';
+      }
+      
+      if (tipo === 'bot') {
+        const typewriterContainer = document.createElement('div');
+        typewriterContainer.className = 'typewriter';
+        const typedContent = document.createElement('div');
+        typedContent.className = 'typed';
+        const cursor = document.createElement('span');
+        cursor.className = 'cursor';
+        typewriterContainer.appendChild(typedContent);
+        typewriterContainer.appendChild(cursor);
+        bubble.appendChild(typewriterContainer);
+        
+        wrapper.appendChild(bubble);
+        chat.appendChild(wrapper);
+        
+        requestAnimationFrame(() => {
+          wrapper.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+          wrapper.style.opacity = '1';
+          wrapper.style.transform = 'translateY(0)';
+          typewriterContainer.classList.add('active');
+        });
+
+        const lines = texto.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (i > 0) {
+            typedContent.innerHTML += '<br>';
+            await delay(400);
+          }
+          for (let j = 0; j < line.length; j++) {
+            typedContent.innerHTML += line[j];
+            if (line[j] === ' ') continue;
+            
+            // Añadir efecto de brillo aleatorio
+            if (Math.random() < 0.1) {
+              const sparkle = document.createElement('div');
+              sparkle.className = 'sparkle';
+              const x = Math.random() * bubble.offsetWidth;
+              const y = Math.random() * bubble.offsetHeight;
+              sparkle.style.left = x + 'px';
+              sparkle.style.top = y + 'px';
+              bubble.appendChild(sparkle);
+              setTimeout(() => sparkle.remove(), 1000);
+            }
+            
+            await delay(30 + Math.random() * 20);
+          }
+        }
+        
+        // Eliminar el cursor después de terminar de escribir
+        await delay(500);
+        cursor.remove();
+      } else {
+        bubble.innerHTML = texto.split('\n').map(line => `<div class="mb-1 last:mb-0">${line}</div>`).join('');
+        wrapper.appendChild(bubble);
+        chat.appendChild(wrapper);
+        
+        requestAnimationFrame(() => {
+          wrapper.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+          wrapper.style.opacity = '1';
+          wrapper.style.transform = 'translateY(0)';
+        });
+      }
+      
+      scrollToBottom();
+    }
+
+    function mostrarTyping() {
+      const cont = document.createElement('div');
+      cont.id = 'typing-indicator';
+      cont.className = 'flex items-start gap-3';
+      cont.innerHTML = `
+        <div class="flex-shrink-0">
+          <img src="1234.png" class="h-8 w-8 rounded-full shadow-sm border-2 border-white" />
+        </div>
+        <div class="bot-bubble p-2 rounded-xl">
+          <div class="typing-indicator"><span></span><span></span><span></span></div>
+        </div>`;
+      chat.appendChild(cont);
+      scrollToBottom();
+    }
+
+    function ocultarTyping() {
+      const t = document.getElementById('typing-indicator');
+      if (t) t.remove();
+    }
+
+    async function enviarAlServidor(userText) {
+      try {
+        const safeText = userText && userText.trim() !== '' ? userText : 'Mensaje automático';
+        const payload = { 
+          userMessage: safeText, 
+          history: [...history, { role:'user', content:safeText }] 
+        };
+        const res = await fetch(BACKEND_URL, {
+          method: 'POST',
+          headers: { 'Content-Type':'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.text();
+          agregarMensaje(`⚠️ Error ${res.status}: ${err}`, 'bot');
+          return null;
+        }
+        return await res.json();
+      } catch (e) {
+        console.error(e);
+        agregarMensaje('No pude conectar al servidor.', 'bot');
+        return null;
+      }
+    }
+
+    async function manejarRespuesta(data) {
+      if (!data || !data.message) {
+        console.error('Respuesta inválida del servidor:', data);
+        await agregarMensaje('Error: Respuesta inválida del servidor', 'bot');
+        return;
+      }
+      
+      step = Math.min(history.length / 2 + 1, data.nextStep || 1);
+      localStorage.setItem('step', step);
+      
+      await agregarMensaje(data.message, 'bot');
+      history.push({ role:'assistant', content:data.message });
+
+      document.querySelectorAll('.career-list, .btn-retry').forEach(el => el.remove());
+
+      if (step === 7 && (!data.careers || !Array.isArray(data.careers))) {
+        console.error('Formato inesperado en paso final:', data.careers);
+        agregarMensaje('⚠️ No pude generar las recomendaciones. Intenta de nuevo:', 'bot');
+
+        const retryBtn = document.createElement('button');
+        retryBtn.className = 'btn-retry rounded-lg px-4 py-2 font-semibold shadow transition mt-2';
+        retryBtn.textContent = 'Reintentar recomendaciones';
+        retryBtn.onclick = async () => {
+          retryBtn.disabled = true;
+          agregarMensaje('Reintentando obtener recomendaciones...', 'bot');
+          mostrarTyping();
+          const retryData = await enviarAlServidor('Reintentar');
+          ocultarTyping();
+          if (retryData) await manejarRespuesta(retryData);
+        };
+
+        chat.appendChild(retryBtn);
+        scrollToBottom();
+        return;
+      }
+
+      if (data.careers && Array.isArray(data.careers)) {
+        const list = document.createElement('div');
+        list.className = 'career-list space-y-4 mt-4';
+
+        data.careers.forEach((c, i) => {
+          const item = document.createElement('div');
+          item.className = 'career-item';
+
+          const header = document.createElement('button');
+          header.className = 'career-header w-full text-left flex justify-between items-center p-4 rounded-t-lg';
+          header.innerHTML = `
+            <span class="flex-1">${i + 1}. ${c.name}</span>
+            <svg class="w-5 h-5 transform transition-transform ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          `;
+
+          const desc = document.createElement('div');
+          desc.className = 'career-desc p-4 bg-white/80';
+          desc.textContent = c.description;
+
+          header.addEventListener('click', () => {
+            const wasOpen = desc.classList.contains('open');
+            document.querySelectorAll('.career-desc').forEach(d => d.classList.remove('open'));
+            document.querySelectorAll('.career-header svg').forEach(s => s.style.transform = '');
+            if (!wasOpen) {
+              desc.classList.add('open');
+              header.querySelector('svg').style.transform = 'rotate(180deg)';
+            }
+            scrollToBottom();
+          });
+
+          item.append(header, desc);
+          list.append(item);
+        });
+
+        chat.appendChild(list);
+        scrollToBottom();
+        agregarMensaje('Haz clic en cada recomendación para ver más detalles.', 'bot');
+      }
+    }
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const txt = input.value.trim();
+      if (!txt) return;
+      agregarMensaje(txt, 'user');
+      input.value = '';
+      mostrarTyping();
+      const data = await enviarAlServidor(txt);
+      ocultarTyping();
+      if (data) await manejarRespuesta(data);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (!confirm('¿Reiniciar conversación?')) return;
+      chat.innerHTML = '';
+      history = [];
+      step = 1;
+      localStorage.removeItem('step');
+      iniciar();
+    });
+
+    async function iniciar() {
+      mostrarTyping();
+      const data = await enviarAlServidor('Inicio');
+      ocultarTyping();
+      if (data) await manejarRespuesta(data);
+    }
+
+    window.addEventListener('DOMContentLoaded', iniciar);
+  </script>
+</body>
+<footer class="w-full text-center py-3 text-xs text-gray-400 absolute bottom-0 left-0 bg-white/80">
+  &copy; 2025 Mateo Castillo. Todos los derechos reservados.
+</footer>
+</html>
